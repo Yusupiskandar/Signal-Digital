@@ -6,11 +6,12 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import { Faqs, Portfolio, Programs, Services, Testimonials, Tools, VideoPrompts } from './collections/content'
+import { Faqs, Portfolio, Programs, Services, Testimonials, Tools, VideoPackages, VideoPrompts } from './collections/content'
 import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
+import { VideoPage } from './globals/VideoPage'
 import { migrations } from './migrations'
 import { seedIfEmpty } from './seed'
 
@@ -33,8 +34,8 @@ export default buildConfig({
     fallbackLanguage: 'id',
     supportedLanguages: { id },
   },
-  collections: [Leads, Services, Portfolio, Programs, Tools, VideoPrompts, Testimonials, Faqs, Media, Users],
-  globals: [SiteSettings],
+  collections: [Leads, Services, Portfolio, Programs, Tools, VideoPrompts, VideoPackages, Testimonials, Faqs, Media, Users],
+  globals: [SiteSettings, VideoPage],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

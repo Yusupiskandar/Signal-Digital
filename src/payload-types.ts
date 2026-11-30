@@ -73,6 +73,7 @@ export interface Config {
     programs: Program;
     tools: Tool;
     'video-prompts': VideoPrompt;
+    'video-packages': VideoPackage;
     testimonials: Testimonial;
     faqs: Faq;
     media: Media;
@@ -90,6 +91,7 @@ export interface Config {
     programs: ProgramsSelect<false> | ProgramsSelect<true>;
     tools: ToolsSelect<false> | ToolsSelect<true>;
     'video-prompts': VideoPromptsSelect<false> | VideoPromptsSelect<true>;
+    'video-packages': VideoPackagesSelect<false> | VideoPackagesSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -105,9 +107,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-settings': SiteSetting;
+    'video-page': VideoPage;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'video-page': VideoPageSelect<false> | VideoPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -170,6 +174,10 @@ export interface Service {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Jika diisi, kartu layanan bisa diklik. Contoh: /jasa-video untuk halaman daftar harga jasa video.
+   */
+  link?: string | null;
   /**
    * Angka kecil tampil lebih dulu.
    */
@@ -301,6 +309,56 @@ export interface VideoPrompt {
   createdAt: string;
 }
 /**
+ * Daftar paket harga yang tampil di halaman /jasa-video, dikelompokkan per kategori.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-packages".
+ */
+export interface VideoPackage {
+  id: number;
+  /**
+   * Paket Ekonomi selalu tampil paling akhir di halaman.
+   */
+  category: 'satuan' | 'bundle' | 'bulanan' | 'ekonomi';
+  /**
+   * Contoh: Starter, Growth, Pro
+   */
+  name: string;
+  /**
+   * Tulis apa adanya, contoh: Rp1.000.000 atau Rp150–350 rb
+   */
+  price: string;
+  /**
+   * Contoh: per video, per bulan · Rp140 rb/video
+   */
+  priceNote?: string | null;
+  /**
+   * Harga normal sebelum promo, contoh: Rp75.000. Persen diskon dihitung otomatis.
+   */
+  originalPrice?: string | null;
+  /**
+   * Contoh: Promo Kenalan
+   */
+  promoLabel?: string | null;
+  text: string;
+  features?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  highlight?: boolean | null;
+  cta: string;
+  waText: string;
+  /**
+   * Angka kecil tampil lebih dulu.
+   */
+  order?: number | null;
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Bagian testimoni hanya tampil jika ada minimal satu testimoni yang ditampilkan.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -416,6 +474,10 @@ export interface PayloadLockedDocument {
         value: number | VideoPrompt;
       } | null)
     | ({
+        relationTo: 'video-packages';
+        value: number | VideoPackage;
+      } | null)
+    | ({
         relationTo: 'testimonials';
         value: number | Testimonial;
       } | null)
@@ -504,6 +566,7 @@ export interface ServicesSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  link?: T;
   order?: T;
   published?: T;
   updatedAt?: T;
@@ -571,6 +634,32 @@ export interface VideoPromptsSelect<T extends boolean = true> {
   model?: T;
   preview?: T;
   prompt?: T;
+  order?: T;
+  published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-packages_select".
+ */
+export interface VideoPackagesSelect<T extends boolean = true> {
+  category?: T;
+  name?: T;
+  price?: T;
+  priceNote?: T;
+  originalPrice?: T;
+  promoLabel?: T;
+  text?: T;
+  features?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  highlight?: T;
+  cta?: T;
+  waText?: T;
   order?: T;
   published?: T;
   updatedAt?: T;
@@ -772,6 +861,53 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * Teks pendukung di halaman /jasa-video. Paketnya diatur di koleksi "Paket Jasa Video".
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-page".
+ */
+export interface VideoPage {
+  id: number;
+  included?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  excluded?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  satuanNote?: string | null;
+  bundleNote?: string | null;
+  bulananNote?: string | null;
+  ekonomiNote?: string | null;
+  ekonomiPoints?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  terms?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  addons?:
+    | {
+        name: string;
+        price: string;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
@@ -827,6 +963,51 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-page_select".
+ */
+export interface VideoPageSelect<T extends boolean = true> {
+  included?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  excluded?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  satuanNote?: T;
+  bundleNote?: T;
+  bulananNote?: T;
+  ekonomiNote?: T;
+  ekonomiPoints?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  terms?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  addons?:
+    | T
+    | {
+        name?: T;
+        price?: T;
+        note?: T;
         id?: T;
       };
   updatedAt?: T;

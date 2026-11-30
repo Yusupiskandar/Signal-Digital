@@ -49,3 +49,14 @@ export const getVideoPrompts = cache(async () => {
   const res = await payload.find({ collection: 'video-prompts', where: published, sort: 'order', limit: 200, depth: 1 })
   return res.docs
 })
+
+export const getVideoPackages = cache(async () => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({ collection: 'video-packages', where: published, sort: 'order', limit: 100, depth: 0 })
+  return res.docs
+})
+
+export const getVideoPage = cache(async () => {
+  const payload = await getPayloadClient()
+  return payload.findGlobal({ slug: 'video-page', depth: 0 })
+})

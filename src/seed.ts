@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { VIDEO_PACKAGE_SEED, VIDEO_PAGE, VIDEO_SERVICE } from './seed-video'
+
 /**
  * Mengisi konten awal sekali saja, saat database masih kosong.
  * Setelah itu semua konten diubah lewat panel admin (/admin).
@@ -43,7 +45,7 @@ export async function seedIfEmpty(payload: Payload): Promise<void> {
         { title: 'Pengerjaan', text: 'Desain dan pengembangan dengan update progres rutin yang bisa Anda pantau.' },
         { title: 'Rilis & Pendampingan', text: 'Sistem online, tim Anda dilatih, dan kami tetap mendampingi setelahnya.' },
       ],
-      leadNeeds: l(['Pembuatan Website', 'Pembuatan Aplikasi', 'Cloud Hosting', 'Kelas Online / Pelatihan', 'Konsultasi Digital', 'Lainnya']),
+      leadNeeds: l(['Pembuatan Website', 'Pembuatan Aplikasi', 'Cloud Hosting', 'Kelas Online / Pelatihan', 'Jasa Pembuatan Video', 'Lainnya']),
       leadBudgets: l(['Belum tahu, perlu konsultasi', '< Rp 5 juta', 'Rp 5 - 15 juta', 'Rp 15 - 50 juta', '> Rp 50 juta']),
     },
   })
@@ -52,11 +54,15 @@ export async function seedIfEmpty(payload: Payload): Promise<void> {
     { icon: 'code', title: 'Pembuatan Website & Aplikasi', text: 'Company profile, toko online, sistem informasi, sampai aplikasi internal perusahaan yang dibuat sesuai alur kerja Anda.', tags: ['Company Profile', 'Sistem Informasi', 'Aplikasi Web'] },
     { icon: 'cloud', title: 'Cloud Hosting Pribadi', text: 'Hosting dan server yang dikelola untuk website dan aplikasi bisnis Anda, lengkap dengan backup dan pemantauan.', tags: ['Hosting', 'Domain', 'Backup'] },
     { icon: 'book', title: 'Kelas Online', text: 'Pelatihan praktis untuk individu dan tim: Microsoft Office, web development, hingga memulai karier freelance.', tags: ['MS Office', 'Web Development', 'Freelance'] },
-    { icon: 'bulb', title: 'Konsultasi Digital', text: 'Bingung mulai dari mana? Kami bantu memetakan kebutuhan, memilih solusi, dan menyusun rencana digitalisasi yang realistis.', tags: ['Strategi', 'Audit Sistem', 'Perencanaan'] },
   ] as const
   for (const [i, s] of services.entries()) {
     await payload.create({ collection: 'services', data: { ...s, tags: l([...s.tags]), order: i } })
   }
+  await payload.create({ collection: 'services', data: { ...VIDEO_SERVICE, order: services.length } })
+  for (const data of VIDEO_PACKAGE_SEED) {
+    await payload.create({ collection: 'video-packages', data })
+  }
+  await payload.updateGlobal({ slug: 'video-page', data: VIDEO_PAGE })
 
   const portfolio = [
     { title: 'Aplikasi Rental Mobil', category: 'Aplikasi Web', text: 'Sistem pemesanan dan manajemen armada untuk usaha rental mobil.', url: 'https://indorent.signaldigital.web.id' },

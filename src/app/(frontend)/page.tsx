@@ -151,8 +151,16 @@ export default async function HomePage() {
               </div>
 
               <div className="mt-14 grid gap-6 md:grid-cols-2">
-                {services.map((svc, i) => (
-                  <article key={svc.id} className={`${card} ${cardHover} flex flex-col gap-6 sm:flex-row`}>
+                {services.map((svc, i) => {
+                  const Tag = svc.link ? 'a' : 'article'
+                  // Kartu terakhir melebar penuh jika jumlahnya ganjil, supaya grid tetap rapi.
+                  const span = services.length % 2 === 1 && i === services.length - 1 ? 'md:col-span-2' : ''
+                  return (
+                  <Tag
+                    key={svc.id}
+                    {...(svc.link ? { href: svc.link } : {})}
+                    className={`${card} ${cardHover} ${span} group flex flex-col gap-6 sm:flex-row`}
+                  >
                     <span
                       className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${i % 2 ? 'bg-amber-50 text-accent-600' : 'bg-brand-50 text-brand-600'}`}
                     >
@@ -170,9 +178,15 @@ export default async function HomePage() {
                           ))}
                         </ul>
                       )}
+                      {svc.link && (
+                        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-600 group-hover:text-brand-700">
+                          Lihat paket & harga <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-1" />
+                        </span>
+                      )}
                     </div>
-                  </article>
-                ))}
+                  </Tag>
+                  )
+                })}
               </div>
             </div>
           </section>

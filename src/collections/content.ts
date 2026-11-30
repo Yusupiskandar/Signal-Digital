@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { iconField, orderField, publishedField } from '../fields/common'
+import { VIDEO_PACKAGE_CATEGORIES } from '../fields/videoPackages'
 
 const publicRead = { read: () => true }
 const group = 'Konten Website'
@@ -22,6 +23,72 @@ export const Services: CollectionConfig = {
       labels: { singular: 'Tag', plural: 'Tag' },
       fields: [{ name: 'label', label: 'Tag', type: 'text', required: true }],
     },
+    {
+      name: 'link',
+      label: 'Link halaman detail (opsional)',
+      type: 'text',
+      admin: {
+        description: 'Jika diisi, kartu layanan bisa diklik. Contoh: /jasa-video untuk halaman daftar harga jasa video.',
+      },
+    },
+    orderField,
+    publishedField,
+  ],
+}
+
+export const VideoPackages: CollectionConfig = {
+  slug: 'video-packages',
+  labels: { singular: 'Paket Jasa Video', plural: 'Paket Jasa Video' },
+  access: publicRead,
+  defaultSort: 'order',
+  admin: {
+    group,
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'category', 'price', 'highlight', 'order', 'published'],
+    description: 'Daftar paket harga yang tampil di halaman /jasa-video, dikelompokkan per kategori.',
+  },
+  fields: [
+    {
+      name: 'category',
+      label: 'Kategori',
+      type: 'select',
+      required: true,
+      defaultValue: 'satuan',
+      options: VIDEO_PACKAGE_CATEGORIES.map(({ label, value }) => ({ label, value })),
+      admin: { position: 'sidebar', description: 'Paket Ekonomi selalu tampil paling akhir di halaman.' },
+    },
+    { name: 'name', label: 'Nama paket', type: 'text', required: true, admin: { description: 'Contoh: Starter, Growth, Pro' } },
+    { name: 'price', label: 'Harga', type: 'text', required: true, admin: { description: 'Tulis apa adanya, contoh: Rp1.000.000 atau Rp150–350 rb' } },
+    { name: 'priceNote', label: 'Keterangan harga', type: 'text', admin: { description: 'Contoh: per video, per bulan · Rp140 rb/video' } },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'originalPrice',
+          label: 'Harga coret (opsional)',
+          type: 'text',
+          admin: { description: 'Harga normal sebelum promo, contoh: Rp75.000. Persen diskon dihitung otomatis.' },
+        },
+        { name: 'promoLabel', label: 'Label promo (opsional)', type: 'text', admin: { description: 'Contoh: Promo Kenalan' } },
+      ],
+    },
+    { name: 'text', label: 'Deskripsi singkat / cocok untuk', type: 'textarea', required: true },
+    {
+      name: 'features',
+      label: 'Yang didapat',
+      type: 'array',
+      labels: { singular: 'Poin', plural: 'Poin' },
+      fields: [{ name: 'label', label: 'Poin', type: 'text', required: true }],
+    },
+    {
+      name: 'highlight',
+      label: 'Tandai sebagai "Rekomendasi"',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+    { name: 'cta', label: 'Teks tombol', type: 'text', required: true, defaultValue: 'Pesan via WhatsApp' },
+    { name: 'waText', label: 'Pesan WhatsApp otomatis', type: 'textarea', required: true },
     orderField,
     publishedField,
   ],
