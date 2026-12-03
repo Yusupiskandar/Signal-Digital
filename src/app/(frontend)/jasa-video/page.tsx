@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { Collapsible } from '@/components/Collapsible'
 import { Icon } from '@/components/Icon'
 import { Navbar } from '@/components/Navbar'
 import { SiteFooter, WhatsAppFloat } from '@/components/SiteChrome'
@@ -198,18 +199,16 @@ export default async function JasaVideoPage() {
         {/* ============ TERMASUK / TIDAK TERMASUK ============ */}
         {(included.length > 0 || excluded.length > 0) && (
           <section className="pb-8">
-            <div className={`${container} grid gap-6 md:grid-cols-2`}>
+            <div className={`${container} grid items-start gap-6 md:grid-cols-2`}>
               {included.length > 0 && (
-                <div className="rounded-3xl border border-emerald-100 bg-white p-7 shadow-card">
-                  <h2 className="text-lg">Termasuk di semua paket</h2>
+                <Collapsible title="Termasuk di semua paket" className="rounded-3xl border border-emerald-100 bg-white p-7 shadow-card">
                   <CheckList items={included} tone="yes" />
-                </div>
+                </Collapsible>
               )}
               {excluded.length > 0 && (
-                <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-card">
-                  <h2 className="text-lg">Tidak termasuk</h2>
+                <Collapsible title="Tidak termasuk" className="rounded-3xl border border-slate-100 bg-white p-7 shadow-card">
                   <CheckList items={excluded} tone="no" />
-                </div>
+                </Collapsible>
               )}
             </div>
           </section>

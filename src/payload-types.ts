@@ -317,9 +317,9 @@ export interface VideoPrompt {
 export interface VideoPackage {
   id: number;
   /**
-   * Paket Ekonomi selalu tampil paling akhir di halaman.
+   * Paket Ekonomi selalu tampil paling awal di halaman.
    */
-  category: 'satuan' | 'bundle' | 'bulanan' | 'ekonomi';
+  category: 'ekonomi' | 'satuan' | 'bundle' | 'bulanan';
   /**
    * Contoh: Starter, Growth, Pro
    */

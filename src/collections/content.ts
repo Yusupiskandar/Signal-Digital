@@ -55,7 +55,7 @@ export const VideoPackages: CollectionConfig = {
       required: true,
       defaultValue: 'satuan',
       options: VIDEO_PACKAGE_CATEGORIES.map(({ label, value }) => ({ label, value })),
-      admin: { position: 'sidebar', description: 'Paket Ekonomi selalu tampil paling akhir di halaman.' },
+      admin: { position: 'sidebar', description: 'Paket Ekonomi selalu tampil paling awal di halaman.' },
     },
     { name: 'name', label: 'Nama paket', type: 'text', required: true, admin: { description: 'Contoh: Starter, Growth, Pro' } },
     { name: 'price', label: 'Harga', type: 'text', required: true, admin: { description: 'Tulis apa adanya, contoh: Rp1.000.000 atau Rp150–350 rb' } },
