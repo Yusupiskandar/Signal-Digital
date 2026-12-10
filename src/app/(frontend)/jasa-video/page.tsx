@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Jasa Pembuatan Video Motion AI — Daftar Harga — Signal Digital',
   description:
-    'Jasa pembuatan video motion AI untuk Shorts, Reels, TikTok, dan YouTube. Harga satuan mulai Rp150 rb, paket bundle, dan langganan bulanan. Pesan via WhatsApp.',
+    'Jasa pembuatan video motion AI untuk Shorts, Reels, TikTok, dan YouTube. Paket Ekonomi mulai Rp20 rb per video, bundle, dan langganan bulanan. Pesan via WhatsApp.',
   alternates: { canonical: '/jasa-video' },
 }
 
@@ -32,6 +32,12 @@ const NOTE_KEY = {
   bulanan: 'bulananNote',
   ekonomi: 'ekonomiNote',
 } as const satisfies Record<VideoPackage['category'], keyof VideoPage>
+
+/**
+ * Kategori yang sedang ditampilkan. Paket reguler (satuan, bundle, bulanan) disembunyikan sementara;
+ * datanya tetap ada di CMS. Tambahkan kembali nilainya di sini untuk menampilkannya lagi.
+ */
+const VISIBLE_CATEGORIES: ReadonlySet<VideoPackage['category']> = new Set(['ekonomi'])
 
 const UNIT: Record<string, number> = { rb: 1e3, ribu: 1e3, jt: 1e6, juta: 1e6 }
 
@@ -155,7 +161,7 @@ export default async function JasaVideoPage() {
   const [s, packages, page] = await Promise.all([getSettings(), getVideoPackages(), getVideoPage()])
   const consultText = 'Halo Signal Digital, saya ingin konsultasi jasa pembuatan video.'
 
-  const groups = VIDEO_PACKAGE_CATEGORIES.map((cat) => ({
+  const groups = VIDEO_PACKAGE_CATEGORIES.filter((cat) => VISIBLE_CATEGORIES.has(cat.value)).map((cat) => ({
     ...cat,
     note: page[NOTE_KEY[cat.value]],
     items: packages.filter((p) => p.category === cat.value),
@@ -217,7 +223,9 @@ export default async function JasaVideoPage() {
         {/* ============ PAKET PER KATEGORI ============ */}
         {groups.length > 0 ? (
           groups.map((g) => {
-            const muted = g.value === 'ekonomi'
+            // Ekonomi diredam hanya bila tampil berdampingan dengan paket reguler.
+            const isEkonomi = g.value === 'ekonomi'
+            const muted = isEkonomi && groups.length > 1
             return (
               <section key={g.value} id={g.value} className={`scroll-mt-24 py-14 lg:py-16 ${muted ? 'bg-slate-50' : ''}`}>
                 <div className={container}>
@@ -262,10 +270,9 @@ export default async function JasaVideoPage() {
         {/* ============ KETENTUAN & BIAYA TAMBAHAN ============ */}
         {(terms.length > 0 || addons.length > 0) && (
           <section className="py-14 lg:py-16">
-            <div className={`${container} grid gap-6 lg:grid-cols-5`}>
+            <div className={`${container} grid items-start gap-6 lg:grid-cols-5`}>
               {addons.length > 0 && (
-                <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-card lg:col-span-3">
-                  <h2 className="text-lg">Biaya tambahan</h2>
+                <Collapsible title="Biaya tambahan" className="rounded-3xl border border-slate-100 bg-white p-7 shadow-card lg:col-span-3">
                   <dl className="mt-5 divide-y divide-slate-100">
                     {addons.map((a) => (
                       <div key={a.id ?? a.name} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
@@ -277,11 +284,10 @@ export default async function JasaVideoPage() {
                       </div>
                     ))}
                   </dl>
-                </div>
+                </Collapsible>
               )}
               {terms.length > 0 && (
-                <div className="rounded-3xl bg-amber-50 p-7 lg:col-span-2">
-                  <h2 className="text-lg">Ketentuan paket</h2>
+                <Collapsible title="Ketentuan paket" className="rounded-3xl bg-amber-50 p-7 lg:col-span-2">
                   <ul className="mt-5 space-y-3 text-sm text-slate-700">
                     {terms.map((t) => (
                       <li key={t.id ?? t.label} className="flex gap-2">
@@ -290,7 +296,7 @@ export default async function JasaVideoPage() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Collapsible>
               )}
             </div>
           </section>
